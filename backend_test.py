@@ -295,7 +295,7 @@ class VunoDeliveryTester:
         # Test invalid OTP
         try:
             invalid_otp_data = {
-                "identifier": "customer@vunodelivery.com",
+                "identifier": customer_email,
                 "otp": "000000",  # Invalid OTP
                 "purpose": "verification"
             }
