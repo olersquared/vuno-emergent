@@ -20,6 +20,11 @@ from auth import (
     generate_otp, store_otp, verify_otp, get_current_user, require_role
 )
 
+# Import route modules
+import order_routes
+import admin_routes
+import courier_routes
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -27,6 +32,11 @@ load_dotenv(ROOT_DIR / '.env')
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ.get('DB_NAME', 'vuno_delivery')]
+
+# Inject db into route modules
+order_routes.set_db(db)
+admin_routes.set_db(db)
+courier_routes.set_db(db)
 
 # Create the main app without a prefix
 app = FastAPI(title="VunoDelivery API", version="1.0.0")
