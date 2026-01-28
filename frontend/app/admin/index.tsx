@@ -203,15 +203,14 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    padding: 24,
-    gap: 12,
+    padding: 16,
   },
   statCard: {
     width: '48%',
-    backgroundColor: '#FFFFFF',
-    padding: 16,
+    padding: 20,
     borderRadius: 12,
     alignItems: 'center',
+    margin: '1%',
     marginBottom: 12,
   },
   statValue: {
