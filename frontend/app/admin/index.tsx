@@ -164,17 +164,6 @@ export default function AdminHome() {
             </View>
             <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
           </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionCard}>
-            <View style={[styles.actionIcon, { backgroundColor: '#F5F3FF' }]}>
-              <Ionicons name="pricetag" size={32} color="#8B5CF6" />
-            </View>
-            <View style={styles.actionInfo}>
-              <Text style={styles.actionTitle}>Pricing Management</Text>
-              <Text style={styles.actionSubtitle}>Configure pricing</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
-          </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
