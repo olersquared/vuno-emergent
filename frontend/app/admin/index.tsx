@@ -65,21 +65,53 @@ export default function AdminHome() {
             <Text style={styles.loadingText}>Loading dashboard...</Text>
           </View>
         ) : (
-          <View style={styles.statsContainer}>
-            <View style={styles.statCard}>
-              <Ionicons name="people" size={24} color="#4F46E5" />
-              <Text style={styles.statValue}>{stats?.total_users || 0}</Text>
+          <View style={styles.statsGrid}>
+            <View style={[styles.statCard, { backgroundColor: '#EEF2FF' }]}>
+              <Ionicons name="people" size={32} color="#4F46E5" />
+              <Text style={styles.statValue}>{stats?.users?.total || stats?.total_users || 0}</Text>
               <Text style={styles.statLabel}>Total Users</Text>
             </View>
-            <View style={styles.statCard}>
-              <Ionicons name="cube" size={24} color="#10B981" />
-              <Text style={styles.statValue}>{stats?.active_orders || 0}</Text>
+            <View style={[styles.statCard, { backgroundColor: '#F0FDF4' }]}>
+              <Ionicons name="cube" size={32} color="#10B981" />
+              <Text style={styles.statValue}>{stats?.orders?.active || stats?.active_orders || 0}</Text>
               <Text style={styles.statLabel}>Active Orders</Text>
             </View>
-            <View style={styles.statCard}>
-              <Ionicons name="bicycle" size={24} color="#F59E0B" />
-              <Text style={styles.statValue}>{stats?.active_couriers || 0}</Text>
+            <View style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}>
+              <Ionicons name="bicycle" size={32} color="#F59E0B" />
+              <Text style={styles.statValue}>{stats?.couriers_status?.active || stats?.active_couriers || 0}</Text>
               <Text style={styles.statLabel}>Active Couriers</Text>
+            </View>
+            <View style={[styles.statCard, { backgroundColor: '#FEF2F2' }]}>
+              <Ionicons name="cash" size={32} color="#EF4444" />
+              <Text style={styles.statValue}>₦{stats?.revenue?.total || 0}</Text>
+              <Text style={styles.statLabel}>Total Revenue</Text>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Quick Stats</Text>
+            <View style={styles.quickStatsCard}>
+              <View style={styles.quickStatRow}>
+                <Text style={styles.quickStatLabel}>Customers</Text>
+                <Text style={styles.quickStatValue}>{stats?.users?.customers || 0}</Text>
+              </View>
+              <View style={styles.quickStatRow}>
+                <Text style={styles.quickStatLabel}>Couriers</Text>
+                <Text style={styles.quickStatValue}>{stats?.users?.couriers || 0}</Text>
+              </View>
+              <View style={styles.quickStatRow}>
+                <Text style={styles.quickStatLabel}>Merchants</Text>
+                <Text style={styles.quickStatValue}>{stats?.users?.merchants || 0}</Text>
+              </View>
+              <View style={styles.quickStatDivider} />
+              <View style={styles.quickStatRow}>
+                <Text style={styles.quickStatLabel}>Completed Orders</Text>
+                <Text style={styles.quickStatValue}>{stats?.orders?.completed || 0}</Text>
+              </View>
+              <View style={styles.quickStatRow}>
+                <Text style={styles.quickStatLabel}>Busy Couriers</Text>
+                <Text style={styles.quickStatValue}>{stats?.couriers_status?.busy || 0}</Text>
+              </View>
             </View>
           </View>
         )}
