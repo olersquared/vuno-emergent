@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../lib/auth';
+import { useAuth } from '../../lib/auth';
 
 export default function CourierHome() {
   const router = useRouter();
