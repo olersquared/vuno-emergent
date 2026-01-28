@@ -7,11 +7,14 @@ export default function RootLayout() {
     <AuthProvider>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="auth" />
-        <Stack.Screen name="customer" />
-        <Stack.Screen name="courier" />
-        <Stack.Screen name="merchant" />
-        <Stack.Screen name="admin" />
+        <Stack.Screen name="auth/welcome" />
+        <Stack.Screen name="auth/role-selection" />
+        <Stack.Screen name="auth/login" />
+        <Stack.Screen name="auth/register" />
+        <Stack.Screen name="customer/index" />
+        <Stack.Screen name="courier/index" />
+        <Stack.Screen name="merchant/index" />
+        <Stack.Screen name="admin/index" />
       </Stack>
     </AuthProvider>
   );
