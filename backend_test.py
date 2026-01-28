@@ -113,6 +113,8 @@ class VunoDeliveryTester:
                     if "access_token" in data and "user" in data:
                         # Store token for later tests
                         self.tokens[user_data["role"]] = data["access_token"]
+                        # Store user data for later tests
+                        self.test_users[user_data["role"]] = user_data
                         self.log_result(f"Register {user_data['role'].title()}", True, 
                                       f"Successfully registered {user_data['role']} user", 
                                       {"user_id": data["user"]["id"], "role": data["user"]["role"]})
