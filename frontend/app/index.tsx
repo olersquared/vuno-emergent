@@ -1,16 +1,42 @@
-import { Text, View, StyleSheet, Image } from "react-native";
-
-const EXPO_PUBLIC_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+import React, { useEffect } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useAuth } from '../lib/auth';
 
 export default function Index() {
-  console.log(EXPO_PUBLIC_BACKEND_URL, "EXPO_PUBLIC_BACKEND_URL");
+  const router = useRouter();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading) {
+      if (user) {
+        // Route based on user role
+        switch (user.role) {
+          case 'customer':
+            router.replace('/customer');
+            break;
+          case 'courier':
+            router.replace('/courier');
+            break;
+          case 'merchant':
+            router.replace('/merchant');
+            break;
+          case 'admin':
+            router.replace('/admin');
+            break;
+          default:
+            router.replace('/auth/welcome');
+        }
+      } else {
+        router.replace('/auth/welcome');
+      }
+    }
+  }, [user, loading]);
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require("../assets/images/app-image.png")}
-        style={styles.image}
-      />
+      <ActivityIndicator size="large" color="#4F46E5" />
+      <Text style={styles.text}>Loading...</Text>
     </View>
   );
 }
@@ -18,13 +44,13 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0c0c0c",
-    alignItems: "center",
-    justifyContent: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
   },
-  image: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "contain",
+  text: {
+    marginTop: 16,
+    fontSize: 16,
+    color: '#6B7280',
   },
 });
