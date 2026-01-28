@@ -310,11 +310,11 @@ async def get_current_user_info(current_user: dict = Depends(get_current_user)):
     # Get role-specific profile
     profile = None
     if user["role"] == UserRole.CUSTOMER:
-        profile = await db.customer_profiles.find_one({"user_id": user["id"]})
+        profile = await db.customer_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
     elif user["role"] == UserRole.COURIER:
-        profile = await db.courier_profiles.find_one({"user_id": user["id"]})
+        profile = await db.courier_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
     elif user["role"] == UserRole.MERCHANT:
-        profile = await db.merchant_profiles.find_one({"user_id": user["id"]})
+        profile = await db.merchant_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
     
     return {
         "id": user["id"],
