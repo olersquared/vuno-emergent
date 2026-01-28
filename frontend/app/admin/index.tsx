@@ -285,4 +285,29 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#6B7280',
   },
+  quickStatsCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 16,
+  },
+  quickStatRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  quickStatLabel: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  quickStatValue: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  quickStatDivider: {
+    height: 1,
+    backgroundColor: '#E5E7EB',
+    marginVertical: 8,
+  },
 });
