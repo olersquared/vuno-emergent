@@ -20,6 +20,11 @@ class VunoDeliveryTester:
         self.session.timeout = TIMEOUT
         self.test_results = []
         self.tokens = {}
+        self.test_users = {}  # Store created users for reuse
+        
+        # Generate unique timestamp for this test run
+        import time
+        self.timestamp = str(int(time.time()))
         
     def log_result(self, test_name, success, message, details=None):
         """Log test result"""
