@@ -156,9 +156,26 @@ class VunoDeliveryTester:
         """Test user login functionality"""
         print("\n=== TESTING USER LOGIN ===")
         
+        # Use the customer user created in registration test
+        customer_email = None
+        customer_phone = None
+        for result in self.test_results:
+            if result["test"] == "Register Customer" and result["success"]:
+                # Extract email from the test (we know the pattern)
+                import time
+                timestamp = str(int(time.time()))
+                customer_email = f"customer{timestamp}@vunodelivery.com"
+                customer_phone = f"+234812345{timestamp[-4:]}"
+                break
+        
+        if not customer_email:
+            # If no customer was registered, use a known existing one
+            customer_email = "customer@vunodelivery.com"
+            customer_phone = "+2348123456789"
+        
         # Test valid login
         login_data = {
-            "identifier": "customer@vunodelivery.com",
+            "identifier": customer_email,
             "password": "SecurePass123!"
         }
         
