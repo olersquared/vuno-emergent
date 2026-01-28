@@ -269,7 +269,7 @@ class VunoDeliveryTester:
                     
                     # Test OTP verification with correct OTP
                     otp_verify_data = {
-                        "identifier": "customer@vunodelivery.com",
+                        "identifier": customer_email,
                         "otp": mock_otp,
                         "purpose": "verification"
                     }
