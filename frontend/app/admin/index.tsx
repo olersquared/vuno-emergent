@@ -50,24 +50,39 @@ export default function AdminHome() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.content}>
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Ionicons name="people" size={24} color="#4F46E5" />
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Total Users</Text>
+      <ScrollView 
+        style={styles.content}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => {
+            setRefreshing(true);
+            fetchStats();
+          }} />
+        }
+      >
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#4F46E5" />
+            <Text style={styles.loadingText}>Loading dashboard...</Text>
           </View>
-          <View style={styles.statCard}>
-            <Ionicons name="cube" size={24} color="#10B981" />
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Active Orders</Text>
+        ) : (
+          <View style={styles.statsContainer}>
+            <View style={styles.statCard}>
+              <Ionicons name="people" size={24} color="#4F46E5" />
+              <Text style={styles.statValue}>{stats?.total_users || 0}</Text>
+              <Text style={styles.statLabel}>Total Users</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Ionicons name="cube" size={24} color="#10B981" />
+              <Text style={styles.statValue}>{stats?.active_orders || 0}</Text>
+              <Text style={styles.statLabel}>Active Orders</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Ionicons name="bicycle" size={24} color="#F59E0B" />
+              <Text style={styles.statValue}>{stats?.active_couriers || 0}</Text>
+              <Text style={styles.statLabel}>Active Couriers</Text>
+            </View>
           </View>
-          <View style={styles.statCard}>
-            <Ionicons name="bicycle" size={24} color="#F59E0B" />
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Active Couriers</Text>
-          </View>
-        </View>
+        )}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Management</Text>
