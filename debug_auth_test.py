@@ -13,9 +13,11 @@ def test_auth_me_endpoint():
     
     # First, register a new user to get a fresh token
     print("1. Registering a new user...")
+    import time
+    timestamp = str(int(time.time()))
     register_data = {
-        "email": "debug@vunodelivery.com",
-        "phone": "+2348123456999",
+        "email": f"debug{timestamp}@vunodelivery.com",
+        "phone": f"+234812345{timestamp[-4:]}",
         "full_name": "Debug User",
         "role": "customer",
         "password": "DebugPass123!"
