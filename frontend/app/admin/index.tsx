@@ -11,7 +11,7 @@ const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.
 export default function AdminHome() {
   const router = useRouter();
   const { user, logout, token } = useAuth();
-  const [stats, setStats] = useState<Record<string, any> | null>(null);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
