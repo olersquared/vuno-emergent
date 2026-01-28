@@ -74,26 +74,30 @@ class VunoDeliveryTester:
         """Test user registration for different roles"""
         print("\n=== TESTING USER REGISTRATION ===")
         
+        # Generate unique timestamp for this test run
+        import time
+        timestamp = str(int(time.time()))
+        
         # Test data for different user types
         test_users = [
             {
                 "role": "customer",
-                "email": "customer@vunodelivery.com",
-                "phone": "+2348123456789",
+                "email": f"customer{timestamp}@vunodelivery.com",
+                "phone": f"+234812345{timestamp[-4:]}",
                 "full_name": "John Customer",
                 "password": "SecurePass123!"
             },
             {
                 "role": "courier",
-                "email": "courier@vunodelivery.com", 
-                "phone": "+2348123456790",
+                "email": f"courier{timestamp}@vunodelivery.com", 
+                "phone": f"+234812346{timestamp[-4:]}",
                 "full_name": "Mike Courier",
                 "password": "SecurePass123!"
             },
             {
                 "role": "merchant",
-                "email": "merchant@vunodelivery.com",
-                "phone": "+2348123456791", 
+                "email": f"merchant{timestamp}@vunodelivery.com",
+                "phone": f"+234812347{timestamp[-4:]}",
                 "full_name": "Sarah Merchant",
                 "password": "SecurePass123!"
             }
