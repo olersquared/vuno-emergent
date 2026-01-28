@@ -1,361 +1,530 @@
 diff --git a/frontend/app/admin/index.tsx b/frontend/app/admin/index.tsx
-index a31dc9d..fa8faef 100644
+index fa8faef..92074ea 100644
 --- a/frontend/app/admin/index.tsx
 +++ b/frontend/app/admin/index.tsx
-@@ -1,12 +1,37 @@
--import React from 'react';
--import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-+import React, { useEffect, useState } from 'react';
-+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
+@@ -1,4 +1,4 @@
+-import React, { useEffect, useState } from 'react';
++import React, { useEffect, useState, useCallback } from 'react';
+ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
  import { useRouter } from 'expo-router';
  import { Ionicons } from '@expo/vector-icons';
-+import axios from 'axios';
-+import Constants from 'expo-constants';
- import { useAuth } from '../../lib/auth';
- 
-+const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
-+
+@@ -11,11 +11,11 @@ const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.
  export default function AdminHome() {
    const router = useRouter();
--  const { user, logout } = useAuth();
-+  const { user, logout, token } = useAuth();
-+  const [stats, setStats] = useState<any>(null);
-+  const [loading, setLoading] = useState(true);
-+  const [refreshing, setRefreshing] = useState(false);
-+
-+  const fetchStats = async () => {
-+    try {
-+      const response = await axios.get(`${API_URL}/api/admin/dashboard`, {
-+        headers: { Authorization: `Bearer ${token}` },
-+      });
-+      setStats(response.data);
-+    } catch (error) {
-+      console.error('Error fetching stats:', error);
-+    } finally {
-+      setLoading(false);
-+      setRefreshing(false);
-+    }
-+  };
-+
-+  useEffect(() => {
-+    fetchStats();
-+  }, []);
+   const { user, logout, token } = useAuth();
+-  const [stats, setStats] = useState<any>(null);
++  const [stats, setStats] = useState(null);
+   const [loading, setLoading] = useState(true);
+   const [refreshing, setRefreshing] = useState(false);
+ 
+-  const fetchStats = async () => {
++  const fetchStats = useCallback(async () => {
+     try {
+       const response = await axios.get(`${API_URL}/api/admin/dashboard`, {
+         headers: { Authorization: `Bearer ${token}` },
+@@ -27,11 +27,11 @@ export default function AdminHome() {
+       setLoading(false);
+       setRefreshing(false);
+     }
+-  };
++  }, [token]);
+ 
+   useEffect(() => {
+     fetchStats();
+-  }, []);
++  }, [fetchStats]);
  
    const handleLogout = async () => {
      await logout();
-@@ -25,24 +50,39 @@ export default function AdminHome() {
-         </TouchableOpacity>
-       </View>
- 
--      <ScrollView style={styles.content}>
--        <View style={styles.statsContainer}>
--          <View style={styles.statCard}>
--            <Ionicons name="people" size={24} color="#4F46E5" />
--            <Text style={styles.statValue}>0</Text>
--            <Text style={styles.statLabel}>Total Users</Text>
-+      <ScrollView 
-+        style={styles.content}
-+        refreshControl={
-+          <RefreshControl refreshing={refreshing} onRefresh={() => {
-+            setRefreshing(true);
-+            fetchStats();
-+          }} />
-+        }
-+      >
-+        {loading ? (
-+          <View style={styles.loadingContainer}>
-+            <ActivityIndicator size="large" color="#4F46E5" />
-+            <Text style={styles.loadingText}>Loading dashboard...</Text>
+@@ -65,23 +65,57 @@ export default function AdminHome() {
+             <Text style={styles.loadingText}>Loading dashboard...</Text>
            </View>
--          <View style={styles.statCard}>
--            <Ionicons name="cube" size={24} color="#10B981" />
--            <Text style={styles.statValue}>0</Text>
--            <Text style={styles.statLabel}>Active Orders</Text>
+         ) : (
+-          <View style={styles.statsContainer}>
+-            <View style={styles.statCard}>
+-              <Ionicons name="people" size={24} color="#4F46E5" />
+-              <Text style={styles.statValue}>{stats?.total_users || 0}</Text>
+-              <Text style={styles.statLabel}>Total Users</Text>
+-            </View>
+-            <View style={styles.statCard}>
+-              <Ionicons name="cube" size={24} color="#10B981" />
+-              <Text style={styles.statValue}>{stats?.active_orders || 0}</Text>
+-              <Text style={styles.statLabel}>Active Orders</Text>
++          <>
++            <View style={styles.statsGrid}>
++              <View style={[styles.statCard, { backgroundColor: '#EEF2FF' }]}>
++                <Ionicons name="people" size={32} color="#4F46E5" />
++                <Text style={styles.statValue}>{stats?.users?.total || stats?.total_users || 0}</Text>
++                <Text style={styles.statLabel}>Total Users</Text>
++              </View>
++              <View style={[styles.statCard, { backgroundColor: '#F0FDF4' }]}>
++                <Ionicons name="cube" size={32} color="#10B981" />
++                <Text style={styles.statValue}>{stats?.orders?.active || stats?.active_orders || 0}</Text>
++                <Text style={styles.statLabel}>Active Orders</Text>
++              </View>
++              <View style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}>
++                <Ionicons name="bicycle" size={32} color="#F59E0B" />
++                <Text style={styles.statValue}>{stats?.couriers_status?.active || stats?.active_couriers || 0}</Text>
++                <Text style={styles.statLabel}>Active Couriers</Text>
++              </View>
++              <View style={[styles.statCard, { backgroundColor: '#FEF2F2' }]}>
++                <Ionicons name="cash" size={32} color="#EF4444" />
++                <Text style={styles.statValue}>₦{stats?.revenue?.total || 0}</Text>
++                <Text style={styles.statLabel}>Total Revenue</Text>
++              </View>
+             </View>
+-            <View style={styles.statCard}>
+-              <Ionicons name="bicycle" size={24} color="#F59E0B" />
+-              <Text style={styles.statValue}>{stats?.active_couriers || 0}</Text>
+-              <Text style={styles.statLabel}>Active Couriers</Text>
++
++            <View style={styles.section}>
++              <Text style={styles.sectionTitle}>Quick Stats</Text>
++              <View style={styles.quickStatsCard}>
++                <View style={styles.quickStatRow}>
++                  <Text style={styles.quickStatLabel}>Customers</Text>
++                  <Text style={styles.quickStatValue}>{stats?.users?.customers || 0}</Text>
++                </View>
++                <View style={styles.quickStatRow}>
++                  <Text style={styles.quickStatLabel}>Couriers</Text>
++                  <Text style={styles.quickStatValue}>{stats?.users?.couriers || 0}</Text>
++                </View>
++                <View style={styles.quickStatRow}>
++                  <Text style={styles.quickStatLabel}>Merchants</Text>
++                  <Text style={styles.quickStatValue}>{stats?.users?.merchants || 0}</Text>
++                </View>
++                <View style={styles.quickStatDivider} />
++                <View style={styles.quickStatRow}>
++                  <Text style={styles.quickStatLabel}>Completed Orders</Text>
++                  <Text style={styles.quickStatValue}>{stats?.orders?.completed || 0}</Text>
++                </View>
++                <View style={styles.quickStatRow}>
++                  <Text style={styles.quickStatLabel}>Busy Couriers</Text>
++                  <Text style={styles.quickStatValue}>{stats?.couriers_status?.busy || 0}</Text>
++                </View>
++              </View>
+             </View>
 -          </View>
--          <View style={styles.statCard}>
--            <Ionicons name="bicycle" size={24} color="#F59E0B" />
--            <Text style={styles.statValue}>0</Text>
--            <Text style={styles.statLabel}>Active Couriers</Text>
-+        ) : (
-+          <View style={styles.statsContainer}>
-+            <View style={styles.statCard}>
-+              <Ionicons name="people" size={24} color="#4F46E5" />
-+              <Text style={styles.statValue}>{stats?.total_users || 0}</Text>
-+              <Text style={styles.statLabel}>Total Users</Text>
-+            </View>
-+            <View style={styles.statCard}>
-+              <Ionicons name="cube" size={24} color="#10B981" />
-+              <Text style={styles.statValue}>{stats?.active_orders || 0}</Text>
-+              <Text style={styles.statLabel}>Active Orders</Text>
-+            </View>
-+            <View style={styles.statCard}>
-+              <Ionicons name="bicycle" size={24} color="#F59E0B" />
-+              <Text style={styles.statValue}>{stats?.active_couriers || 0}</Text>
-+              <Text style={styles.statLabel}>Active Couriers</Text>
-+            </View>
-           </View>
--        </View>
-+        )}
++          </>
+         )}
  
          <View style={styles.section}>
-           <Text style={styles.sectionTitle}>Management</Text>
-@@ -200,4 +240,15 @@ const styles = StyleSheet.create({
-     fontSize: 14,
+@@ -177,17 +211,19 @@ const styles = StyleSheet.create({
+   content: {
+     flex: 1,
+   },
+-  statsContainer: {
++  statsGrid: {
+     flexDirection: 'row',
++    flexWrap: 'wrap',
+     padding: 24,
++    gap: 12,
+   },
+   statCard: {
+-    flex: 1,
++    width: '48%',
+     backgroundColor: '#FFFFFF',
+     padding: 16,
+     borderRadius: 12,
+     alignItems: 'center',
+-    marginHorizontal: 4,
++    marginBottom: 12,
+   },
+   statValue: {
+     fontSize: 20,
+@@ -251,4 +287,29 @@ const styles = StyleSheet.create({
+     fontSize: 16,
      color: '#6B7280',
    },
-+  loadingContainer: {
-+    flex: 1,
-+    justifyContent: 'center',
-+    alignItems: 'center',
-+    paddingVertical: 60,
++  quickStatsCard: {
++    backgroundColor: '#FFFFFF',
++    borderRadius: 12,
++    padding: 16,
 +  },
-+  loadingText: {
-+    marginTop: 16,
-+    fontSize: 16,
++  quickStatRow: {
++    flexDirection: 'row',
++    justifyContent: 'space-between',
++    alignItems: 'center',
++    paddingVertical: 8,
++  },
++  quickStatLabel: {
++    fontSize: 14,
 +    color: '#6B7280',
++  },
++  quickStatValue: {
++    fontSize: 16,
++    fontWeight: '600',
++    color: '#111827',
++  },
++  quickStatDivider: {
++    height: 1,
++    backgroundColor: '#E5E7EB',
++    marginVertical: 8,
 +  },
  });
 diff --git a/model.patch b/model.patch
-index 8eb7084..ec1c8fa 100644
+index aef4c93..06df840 100644
 --- a/model.patch
 +++ b/model.patch
-@@ -1,239 +0,0 @@
--diff --git a/frontend/app/customer/index.tsx b/frontend/app/customer/index.tsx
--index 902c07a..ce01699 100644
----- a/frontend/app/customer/index.tsx
--+++ b/frontend/app/customer/index.tsx
--@@ -29,7 +29,10 @@ export default function CustomerHome() {
--         <View style={styles.quickActions}>
--           <Text style={styles.sectionTitle}>Quick Actions</Text>
--           
---          <TouchableOpacity style={styles.actionCard}>
--+          <TouchableOpacity 
--+            style={styles.actionCard}
--+            onPress={() => router.push('/customer/create-order')}
--+          >
--             <View style={[styles.actionIcon, { backgroundColor: '#EEF2FF' }]}>
--               <Ionicons name="add-circle" size={32} color="#4F46E5" />
--             </View>
--@@ -40,7 +43,10 @@ export default function CustomerHome() {
--             <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
--           </TouchableOpacity>
+@@ -1,361 +0,0 @@
+-diff --git a/frontend/app/admin/index.tsx b/frontend/app/admin/index.tsx
+-index a31dc9d..fa8faef 100644
+---- a/frontend/app/admin/index.tsx
+-+++ b/frontend/app/admin/index.tsx
+-@@ -1,12 +1,37 @@
+--import React from 'react';
+--import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+-+import React, { useEffect, useState } from 'react';
+-+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
+- import { useRouter } from 'expo-router';
+- import { Ionicons } from '@expo/vector-icons';
+-+import axios from 'axios';
+-+import Constants from 'expo-constants';
+- import { useAuth } from '../../lib/auth';
 - 
---          <TouchableOpacity style={styles.actionCard}>
--+          <TouchableOpacity 
--+            style={styles.actionCard}
--+            onPress={() => router.push('/customer/orders')}
--+          >
--             <View style={[styles.actionIcon, { backgroundColor: '#F0FDF4' }]}>
--               <Ionicons name="time" size={32} color="#10B981" />
--             </View>
--@@ -51,7 +57,10 @@ export default function CustomerHome() {
--             <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
--           </TouchableOpacity>
+-+const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
+-+
+- export default function AdminHome() {
+-   const router = useRouter();
+--  const { user, logout } = useAuth();
+-+  const { user, logout, token } = useAuth();
+-+  const [stats, setStats] = useState<any>(null);
+-+  const [loading, setLoading] = useState(true);
+-+  const [refreshing, setRefreshing] = useState(false);
+-+
+-+  const fetchStats = async () => {
+-+    try {
+-+      const response = await axios.get(`${API_URL}/api/admin/dashboard`, {
+-+        headers: { Authorization: `Bearer ${token}` },
+-+      });
+-+      setStats(response.data);
+-+    } catch (error) {
+-+      console.error('Error fetching stats:', error);
+-+    } finally {
+-+      setLoading(false);
+-+      setRefreshing(false);
+-+    }
+-+  };
+-+
+-+  useEffect(() => {
+-+    fetchStats();
+-+  }, []);
 - 
---          <TouchableOpacity style={styles.actionCard}>
--+          <TouchableOpacity 
--+            style={styles.actionCard}
--+            onPress={() => router.push('/customer/orders')}
--+          >
--             <View style={[styles.actionIcon, { backgroundColor: '#FFF7ED' }]}>
--               <Ionicons name="receipt" size={32} color="#F59E0B" />
--             </View>
+-   const handleLogout = async () => {
+-     await logout();
+-@@ -25,24 +50,39 @@ export default function AdminHome() {
+-         </TouchableOpacity>
+-       </View>
+- 
+--      <ScrollView style={styles.content}>
+--        <View style={styles.statsContainer}>
+--          <View style={styles.statCard}>
+--            <Ionicons name="people" size={24} color="#4F46E5" />
+--            <Text style={styles.statValue}>0</Text>
+--            <Text style={styles.statLabel}>Total Users</Text>
+-+      <ScrollView 
+-+        style={styles.content}
+-+        refreshControl={
+-+          <RefreshControl refreshing={refreshing} onRefresh={() => {
+-+            setRefreshing(true);
+-+            fetchStats();
+-+          }} />
+-+        }
+-+      >
+-+        {loading ? (
+-+          <View style={styles.loadingContainer}>
+-+            <ActivityIndicator size="large" color="#4F46E5" />
+-+            <Text style={styles.loadingText}>Loading dashboard...</Text>
+-           </View>
+--          <View style={styles.statCard}>
+--            <Ionicons name="cube" size={24} color="#10B981" />
+--            <Text style={styles.statValue}>0</Text>
+--            <Text style={styles.statLabel}>Active Orders</Text>
+--          </View>
+--          <View style={styles.statCard}>
+--            <Ionicons name="bicycle" size={24} color="#F59E0B" />
+--            <Text style={styles.statValue}>0</Text>
+--            <Text style={styles.statLabel}>Active Couriers</Text>
+-+        ) : (
+-+          <View style={styles.statsContainer}>
+-+            <View style={styles.statCard}>
+-+              <Ionicons name="people" size={24} color="#4F46E5" />
+-+              <Text style={styles.statValue}>{stats?.total_users || 0}</Text>
+-+              <Text style={styles.statLabel}>Total Users</Text>
+-+            </View>
+-+            <View style={styles.statCard}>
+-+              <Ionicons name="cube" size={24} color="#10B981" />
+-+              <Text style={styles.statValue}>{stats?.active_orders || 0}</Text>
+-+              <Text style={styles.statLabel}>Active Orders</Text>
+-+            </View>
+-+            <View style={styles.statCard}>
+-+              <Ionicons name="bicycle" size={24} color="#F59E0B" />
+-+              <Text style={styles.statValue}>{stats?.active_couriers || 0}</Text>
+-+              <Text style={styles.statLabel}>Active Couriers</Text>
+-+            </View>
+-           </View>
+--        </View>
+-+        )}
+- 
+-         <View style={styles.section}>
+-           <Text style={styles.sectionTitle}>Management</Text>
+-@@ -200,4 +240,15 @@ const styles = StyleSheet.create({
+-     fontSize: 14,
+-     color: '#6B7280',
+-   },
+-+  loadingContainer: {
+-+    flex: 1,
+-+    justifyContent: 'center',
+-+    alignItems: 'center',
+-+    paddingVertical: 60,
+-+  },
+-+  loadingText: {
+-+    marginTop: 16,
+-+    fontSize: 16,
+-+    color: '#6B7280',
+-+  },
+- });
 -diff --git a/model.patch b/model.patch
--index 4e3f48f..e69de29 100644
+-index 8eb7084..ec1c8fa 100644
 ---- a/model.patch
 -+++ b/model.patch
--@@ -1,194 +0,0 @@
---diff --git a/backend/server.py b/backend/server.py
---index e62ce26..ccb4bf3 100644
------ a/backend/server.py
---+++ b/backend/server.py
---@@ -310,11 +310,11 @@ async def get_current_user_info(current_user: dict = Depends(get_current_user)):
---     # Get role-specific profile
---     profile = None
---     if user["role"] == UserRole.CUSTOMER:
----        profile = await db.customer_profiles.find_one({"user_id": user["id"]})
---+        profile = await db.customer_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
---     elif user["role"] == UserRole.COURIER:
----        profile = await db.courier_profiles.find_one({"user_id": user["id"]})
---+        profile = await db.courier_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
---     elif user["role"] == UserRole.MERCHANT:
----        profile = await db.merchant_profiles.find_one({"user_id": user["id"]})
---+        profile = await db.merchant_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
---     
---     return {
---         "id": user["id"],
---diff --git a/debug_auth_test.py b/debug_auth_test.py
---new file mode 100644
---index 0000000..3d81568
------ /dev/null
---+++ b/debug_auth_test.py
---@@ -0,0 +1,59 @@
---+#!/usr/bin/env python3
---+"""
---+Debug authentication test to isolate the /auth/me endpoint issue
---+"""
---+
---+import requests
---+import json
---+
---+BASE_URL = "https://swiftdeliver-4.preview.emergentagent.com/api"
---+
---+def test_auth_me_endpoint():
---+    """Test the /auth/me endpoint specifically"""
---+    
---+    # First, register a new user to get a fresh token
---+    print("1. Registering a new user...")
---+    import time
---+    timestamp = str(int(time.time()))
---+    register_data = {
---+        "email": f"debug{timestamp}@vunodelivery.com",
---+        "phone": f"+234812345{timestamp[-4:]}",
---+        "full_name": "Debug User",
---+        "role": "customer",
---+        "password": "DebugPass123!"
---+    }
---+    
---+    try:
---+        response = requests.post(f"{BASE_URL}/auth/register", json=register_data, timeout=30)
---+        print(f"Registration status: {response.status_code}")
---+        
---+        if response.status_code == 200:
---+            data = response.json()
---+            token = data.get("access_token")
---+            print(f"Got token: {token[:50]}...")
---+            
---+            # Now test the /auth/me endpoint
---+            print("\n2. Testing /auth/me endpoint...")
---+            headers = {"Authorization": f"Bearer {token}"}
---+            
---+            me_response = requests.get(f"{BASE_URL}/auth/me", headers=headers, timeout=30)
---+            print(f"/auth/me status: {me_response.status_code}")
---+            print(f"/auth/me response: {me_response.text}")
---+            
---+            if me_response.status_code != 200:
---+                print("ERROR: /auth/me endpoint failed!")
---+                return False
---+            else:
---+                print("SUCCESS: /auth/me endpoint working!")
---+                return True
---+        else:
---+            print(f"Registration failed: {response.text}")
---+            return False
---+            
---+    except Exception as e:
---+        print(f"Exception occurred: {str(e)}")
---+        return False
---+
---+if __name__ == "__main__":
---+    success = test_auth_me_endpoint()
---+    print(f"\nTest result: {'PASS' if success else 'FAIL'}")
---\ No newline at end of file
---diff --git a/test_result.md b/test_result.md
---index 187cba4..34f6ab0 100644
------ a/test_result.md
---+++ b/test_result.md
---@@ -100,4 +100,101 @@
+-@@ -1,239 +0,0 @@
+--diff --git a/frontend/app/customer/index.tsx b/frontend/app/customer/index.tsx
+--index 902c07a..ce01699 100644
+----- a/frontend/app/customer/index.tsx
+--+++ b/frontend/app/customer/index.tsx
+--@@ -29,7 +29,10 @@ export default function CustomerHome() {
+--         <View style={styles.quickActions}>
+--           <Text style={styles.sectionTitle}>Quick Actions</Text>
+--           
+---          <TouchableOpacity style={styles.actionCard}>
+--+          <TouchableOpacity 
+--+            style={styles.actionCard}
+--+            onPress={() => router.push('/customer/create-order')}
+--+          >
+--             <View style={[styles.actionIcon, { backgroundColor: '#EEF2FF' }]}>
+--               <Ionicons name="add-circle" size={32} color="#4F46E5" />
+--             </View>
+--@@ -40,7 +43,10 @@ export default function CustomerHome() {
+--             <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
+--           </TouchableOpacity>
 -- 
--- #====================================================================================================
--- # Testing Data - Main Agent and testing sub agent both should log testing data below this section
----#====================================================================================================
---\ No newline at end of file
---+#====================================================================================================
---+
---+user_problem_statement: "Test the VunoDelivery authentication system including health checks, user registration, login, OTP flow, protected routes, and profile updates"
---+
---+backend:
---+  - task: "Health Check Endpoints"
---+    implemented: true
---+    working: true
---+    file: "server.py"
---+    stuck_count: 0
---+    priority: "high"
---+    needs_retesting: false
---+    status_history:
---+        - working: true
---+          agent: "testing"
---+          comment: "Health endpoints (/api/health and /api/) working correctly. Both return proper JSON responses with expected status codes."
---+
---+  - task: "User Registration System"
---+    implemented: true
---+    working: true
---+    file: "server.py"
---+    stuck_count: 0
---+    priority: "high"
---+    needs_retesting: false
---+    status_history:
---+        - working: true
---+          agent: "testing"
---+          comment: "User registration working for all roles (customer, courier, merchant). Proper validation, duplicate user detection, and role-specific profile creation all functioning correctly."
---+
---+  - task: "User Login System"
---+    implemented: true
---+    working: true
---+    file: "server.py"
---+    stuck_count: 0
---+    priority: "high"
---+    needs_retesting: false
---+    status_history:
---+        - working: true
---+          agent: "testing"
---+          comment: "Login system working correctly with both email and phone number identifiers. Proper password validation and JWT token generation. Invalid credentials properly rejected."
---+
---+  - task: "OTP Flow System"
---+    implemented: true
---+    working: true
---+    file: "server.py"
---+    stuck_count: 0
---+    priority: "high"
---+    needs_retesting: false
---+    status_history:
---+        - working: true
---+          agent: "testing"
---+          comment: "OTP request and verification working correctly. Proper OTP generation, storage, expiry handling, and verification. Invalid/expired OTPs properly rejected."
---+
---+  - task: "Protected Routes Authentication"
---+    implemented: true
---+    working: true
---+    file: "server.py"
---+    stuck_count: 1
---+    priority: "high"
---+    needs_retesting: false
---+    status_history:
---+        - working: false
---+          agent: "testing"
---+          comment: "Initial test failed with 520 error due to MongoDB ObjectId serialization issue in /auth/me endpoint."
---+        - working: true
---+          agent: "testing"
---+          comment: "FIXED: Added MongoDB projection to exclude _id field from profile queries. /auth/me endpoint now working correctly with valid tokens. Proper rejection of invalid/missing tokens."
---+
---+  - task: "Profile Update System"
---+    implemented: true
---+    working: true
---+    file: "server.py"
---+    stuck_count: 0
---+    priority: "high"
---+    needs_retesting: false
---+    status_history:
---+        - working: true
---+          agent: "testing"
---+          comment: "Profile update system working correctly. Successfully updates user profile including profile image (base64). Proper authentication required and changes verified."
---+
---+frontend:
---+  # No frontend testing performed as per instructions
---+
---+metadata:
---+  created_by: "testing_agent"
---+  version: "1.0"
---+  test_sequence: 1
---+  run_ui: false
---+
---+test_plan:
---+  current_focus: []
---+  stuck_tasks: []
---+  test_all: false
---+  test_priority: "high_first"
---+
---+agent_communication:
---+    - agent: "testing"
---+      message: "Completed comprehensive authentication system testing. All 20 test cases passed with 100% success rate. Fixed critical MongoDB ObjectId serialization issue in /auth/me endpoint. Authentication system is fully functional and ready for production use."
---\ No newline at end of file
+---          <TouchableOpacity style={styles.actionCard}>
+--+          <TouchableOpacity 
+--+            style={styles.actionCard}
+--+            onPress={() => router.push('/customer/orders')}
+--+          >
+--             <View style={[styles.actionIcon, { backgroundColor: '#F0FDF4' }]}>
+--               <Ionicons name="time" size={32} color="#10B981" />
+--             </View>
+--@@ -51,7 +57,10 @@ export default function CustomerHome() {
+--             <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
+--           </TouchableOpacity>
+-- 
+---          <TouchableOpacity style={styles.actionCard}>
+--+          <TouchableOpacity 
+--+            style={styles.actionCard}
+--+            onPress={() => router.push('/customer/orders')}
+--+          >
+--             <View style={[styles.actionIcon, { backgroundColor: '#FFF7ED' }]}>
+--               <Ionicons name="receipt" size={32} color="#F59E0B" />
+--             </View>
+--diff --git a/model.patch b/model.patch
+--index 4e3f48f..e69de29 100644
+----- a/model.patch
+--+++ b/model.patch
+--@@ -1,194 +0,0 @@
+---diff --git a/backend/server.py b/backend/server.py
+---index e62ce26..ccb4bf3 100644
+------ a/backend/server.py
+---+++ b/backend/server.py
+---@@ -310,11 +310,11 @@ async def get_current_user_info(current_user: dict = Depends(get_current_user)):
+---     # Get role-specific profile
+---     profile = None
+---     if user["role"] == UserRole.CUSTOMER:
+----        profile = await db.customer_profiles.find_one({"user_id": user["id"]})
+---+        profile = await db.customer_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
+---     elif user["role"] == UserRole.COURIER:
+----        profile = await db.courier_profiles.find_one({"user_id": user["id"]})
+---+        profile = await db.courier_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
+---     elif user["role"] == UserRole.MERCHANT:
+----        profile = await db.merchant_profiles.find_one({"user_id": user["id"]})
+---+        profile = await db.merchant_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
+---     
+---     return {
+---         "id": user["id"],
+---diff --git a/debug_auth_test.py b/debug_auth_test.py
+---new file mode 100644
+---index 0000000..3d81568
+------ /dev/null
+---+++ b/debug_auth_test.py
+---@@ -0,0 +1,59 @@
+---+#!/usr/bin/env python3
+---+"""
+---+Debug authentication test to isolate the /auth/me endpoint issue
+---+"""
+---+
+---+import requests
+---+import json
+---+
+---+BASE_URL = "https://swiftdeliver-4.preview.emergentagent.com/api"
+---+
+---+def test_auth_me_endpoint():
+---+    """Test the /auth/me endpoint specifically"""
+---+    
+---+    # First, register a new user to get a fresh token
+---+    print("1. Registering a new user...")
+---+    import time
+---+    timestamp = str(int(time.time()))
+---+    register_data = {
+---+        "email": f"debug{timestamp}@vunodelivery.com",
+---+        "phone": f"+234812345{timestamp[-4:]}",
+---+        "full_name": "Debug User",
+---+        "role": "customer",
+---+        "password": "DebugPass123!"
+---+    }
+---+    
+---+    try:
+---+        response = requests.post(f"{BASE_URL}/auth/register", json=register_data, timeout=30)
+---+        print(f"Registration status: {response.status_code}")
+---+        
+---+        if response.status_code == 200:
+---+            data = response.json()
+---+            token = data.get("access_token")
+---+            print(f"Got token: {token[:50]}...")
+---+            
+---+            # Now test the /auth/me endpoint
+---+            print("\n2. Testing /auth/me endpoint...")
+---+            headers = {"Authorization": f"Bearer {token}"}
+---+            
+---+            me_response = requests.get(f"{BASE_URL}/auth/me", headers=headers, timeout=30)
+---+            print(f"/auth/me status: {me_response.status_code}")
+---+            print(f"/auth/me response: {me_response.text}")
+---+            
+---+            if me_response.status_code != 200:
+---+                print("ERROR: /auth/me endpoint failed!")
+---+                return False
+---+            else:
+---+                print("SUCCESS: /auth/me endpoint working!")
+---+                return True
+---+        else:
+---+            print(f"Registration failed: {response.text}")
+---+            return False
+---+            
+---+    except Exception as e:
+---+        print(f"Exception occurred: {str(e)}")
+---+        return False
+---+
+---+if __name__ == "__main__":
+---+    success = test_auth_me_endpoint()
+---+    print(f"\nTest result: {'PASS' if success else 'FAIL'}")
+---\ No newline at end of file
+---diff --git a/test_result.md b/test_result.md
+---index 187cba4..34f6ab0 100644
+------ a/test_result.md
+---+++ b/test_result.md
+---@@ -100,4 +100,101 @@
+--- 
+--- #====================================================================================================
+--- # Testing Data - Main Agent and testing sub agent both should log testing data below this section
+----#====================================================================================================
+---\ No newline at end of file
+---+#====================================================================================================
+---+
+---+user_problem_statement: "Test the VunoDelivery authentication system including health checks, user registration, login, OTP flow, protected routes, and profile updates"
+---+
+---+backend:
+---+  - task: "Health Check Endpoints"
+---+    implemented: true
+---+    working: true
+---+    file: "server.py"
+---+    stuck_count: 0
+---+    priority: "high"
+---+    needs_retesting: false
+---+    status_history:
+---+        - working: true
+---+          agent: "testing"
+---+          comment: "Health endpoints (/api/health and /api/) working correctly. Both return proper JSON responses with expected status codes."
+---+
+---+  - task: "User Registration System"
+---+    implemented: true
+---+    working: true
+---+    file: "server.py"
+---+    stuck_count: 0
+---+    priority: "high"
+---+    needs_retesting: false
+---+    status_history:
+---+        - working: true
+---+          agent: "testing"
+---+          comment: "User registration working for all roles (customer, courier, merchant). Proper validation, duplicate user detection, and role-specific profile creation all functioning correctly."
+---+
+---+  - task: "User Login System"
+---+    implemented: true
+---+    working: true
+---+    file: "server.py"
+---+    stuck_count: 0
+---+    priority: "high"
+---+    needs_retesting: false
+---+    status_history:
+---+        - working: true
+---+          agent: "testing"
+---+          comment: "Login system working correctly with both email and phone number identifiers. Proper password validation and JWT token generation. Invalid credentials properly rejected."
+---+
+---+  - task: "OTP Flow System"
+---+    implemented: true
+---+    working: true
+---+    file: "server.py"
+---+    stuck_count: 0
+---+    priority: "high"
+---+    needs_retesting: false
+---+    status_history:
+---+        - working: true
+---+          agent: "testing"
+---+          comment: "OTP request and verification working correctly. Proper OTP generation, storage, expiry handling, and verification. Invalid/expired OTPs properly rejected."
+---+
+---+  - task: "Protected Routes Authentication"
+---+    implemented: true
+---+    working: true
+---+    file: "server.py"
+---+    stuck_count: 1
+---+    priority: "high"
+---+    needs_retesting: false
+---+    status_history:
+---+        - working: false
+---+          agent: "testing"
+---+          comment: "Initial test failed with 520 error due to MongoDB ObjectId serialization issue in /auth/me endpoint."
+---+        - working: true
+---+          agent: "testing"
+---+          comment: "FIXED: Added MongoDB projection to exclude _id field from profile queries. /auth/me endpoint now working correctly with valid tokens. Proper rejection of invalid/missing tokens."
+---+
+---+  - task: "Profile Update System"
+---+    implemented: true
+---+    working: true
+---+    file: "server.py"
+---+    stuck_count: 0
+---+    priority: "high"
+---+    needs_retesting: false
+---+    status_history:
+---+        - working: true
+---+          agent: "testing"
+---+          comment: "Profile update system working correctly. Successfully updates user profile including profile image (base64). Proper authentication required and changes verified."
+---+
+---+frontend:
+---+  # No frontend testing performed as per instructions
+---+
+---+metadata:
+---+  created_by: "testing_agent"
+---+  version: "1.0"
+---+  test_sequence: 1
+---+  run_ui: false
+---+
+---+test_plan:
+---+  current_focus: []
+---+  stuck_tasks: []
+---+  test_all: false
+---+  test_priority: "high_first"
+---+
+---+agent_communication:
+---+    - agent: "testing"
+---+      message: "Completed comprehensive authentication system testing. All 20 test cases passed with 100% success rate. Fixed critical MongoDB ObjectId serialization issue in /auth/me endpoint. Authentication system is fully functional and ready for production use."
+---\ No newline at end of file
