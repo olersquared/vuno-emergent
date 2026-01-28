@@ -31,7 +31,7 @@ export default function AdminHome() {
 
   useEffect(() => {
     fetchStats();
-  }, []);
+  }, [fetchStats]);
 
   const handleLogout = async () => {
     await logout();
