@@ -209,9 +209,11 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  statsContainer: {
+  statsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     padding: 24,
+    gap: 12,
   },
   statCard: {
     flex: 1,
