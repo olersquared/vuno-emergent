@@ -237,9 +237,23 @@ class VunoDeliveryTester:
         """Test OTP request and verification flow"""
         print("\n=== TESTING OTP FLOW ===")
         
+        # Use the customer user created in registration test
+        customer_email = None
+        for result in self.test_results:
+            if result["test"] == "Register Customer" and result["success"]:
+                # Extract email from the test (we know the pattern)
+                import time
+                timestamp = str(int(time.time()))
+                customer_email = f"customer{timestamp}@vunodelivery.com"
+                break
+        
+        if not customer_email:
+            # If no customer was registered, use a known existing one
+            customer_email = "customer@vunodelivery.com"
+        
         # Test OTP request
         otp_request_data = {
-            "identifier": "customer@vunodelivery.com",
+            "identifier": customer_email,
             "purpose": "verification"
         }
         
