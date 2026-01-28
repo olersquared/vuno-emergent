@@ -1,0 +1,207 @@
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../lib/auth';
+
+export default function MerchantHome() {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace('/auth/welcome');
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.greeting}>Hello, {user?.full_name}!</Text>
+          <Text style={styles.role}>Merchant Dashboard</Text>
+        </View>
+        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+          <Ionicons name="log-out-outline" size={24} color="#EF4444" />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView style={styles.content}>
+        <View style={styles.statsContainer}>
+          <View style={styles.statCard}>
+            <Ionicons name="cube" size={24} color="#4F46E5" />
+            <Text style={styles.statValue}>0</Text>
+            <Text style={styles.statLabel}>Active Orders</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Ionicons name="checkmark-done" size={24} color="#10B981" />
+            <Text style={styles.statValue}>0</Text>
+            <Text style={styles.statLabel}>Completed</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Ionicons name="trending-up" size={24} color="#F59E0B" />
+            <Text style={styles.statValue}>₦0</Text>
+            <Text style={styles.statLabel}>Revenue</Text>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          
+          <TouchableOpacity style={styles.actionCard}>
+            <View style={[styles.actionIcon, { backgroundColor: '#EEF2FF' }]}>
+              <Ionicons name="add-circle" size={32} color="#4F46E5" />
+            </View>
+            <View style={styles.actionInfo}>
+              <Text style={styles.actionTitle}>Create Delivery</Text>
+              <Text style={styles.actionSubtitle}>Send an order</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionCard}>
+            <View style={[styles.actionIcon, { backgroundColor: '#F0FDF4' }]}>
+              <Ionicons name="list" size={32} color="#10B981" />
+            </View>
+            <View style={styles.actionInfo}>
+              <Text style={styles.actionTitle}>Manage Orders</Text>
+              <Text style={styles.actionSubtitle}>View all deliveries</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionCard}>
+            <View style={[styles.actionIcon, { backgroundColor: '#FFF7ED' }]}>
+              <Ionicons name="bar-chart" size={32} color="#F59E0B" />
+            </View>
+            <View style={styles.actionInfo}>
+              <Text style={styles.actionTitle}>Analytics</Text>
+              <Text style={styles.actionSubtitle}>View insights</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Recent Orders</Text>
+          <View style={styles.emptyState}>
+            <Ionicons name="storefront-outline" size={48} color="#D1D5DB" />
+            <Text style={styles.emptyText}>No orders yet</Text>
+            <Text style={styles.emptySubtext}>Start creating deliveries</Text>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 60,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    backgroundColor: '#FFFFFF',
+  },
+  greeting: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  role: {
+    fontSize: 14,
+    color: '#F59E0B',
+    marginTop: 4,
+  },
+  logoutButton: {
+    padding: 8,
+  },
+  content: {
+    flex: 1,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    padding: 24,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginHorizontal: 4,
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginTop: 8,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  section: {
+    paddingHorizontal: 24,
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#111827',
+    marginBottom: 16,
+  },
+  actionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+  actionIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  actionInfo: {
+    flex: 1,
+  },
+  actionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+    marginBottom: 4,
+  },
+  actionSubtitle: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  emptyState: {
+    alignItems: 'center',
+    paddingVertical: 48,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+  },
+  emptyText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#6B7280',
+    marginTop: 16,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#9CA3AF',
+    marginTop: 4,
+  },
+});
