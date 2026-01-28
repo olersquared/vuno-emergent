@@ -29,7 +29,10 @@ export default function CustomerHome() {
         <View style={styles.quickActions}>
           <Text style={styles.sectionTitle}>Quick Actions</Text>
           
-          <TouchableOpacity style={styles.actionCard}>
+          <TouchableOpacity 
+            style={styles.actionCard}
+            onPress={() => router.push('/customer/create-order')}
+          >
             <View style={[styles.actionIcon, { backgroundColor: '#EEF2FF' }]}>
               <Ionicons name="add-circle" size={32} color="#4F46E5" />
             </View>
@@ -40,7 +43,10 @@ export default function CustomerHome() {
             <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.actionCard}>
+          <TouchableOpacity 
+            style={styles.actionCard}
+            onPress={() => router.push('/customer/orders')}
+          >
             <View style={[styles.actionIcon, { backgroundColor: '#F0FDF4' }]}>
               <Ionicons name="time" size={32} color="#10B981" />
             </View>
@@ -51,7 +57,10 @@ export default function CustomerHome() {
             <Ionicons name="chevron-forward" size={24} color="#9CA3AF" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.actionCard}>
+          <TouchableOpacity 
+            style={styles.actionCard}
+            onPress={() => router.push('/customer/orders')}
+          >
             <View style={[styles.actionIcon, { backgroundColor: '#FFF7ED' }]}>
               <Ionicons name="receipt" size={32} color="#F59E0B" />
             </View>
