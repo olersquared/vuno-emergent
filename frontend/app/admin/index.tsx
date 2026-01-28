@@ -216,12 +216,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   statCard: {
-    flex: 1,
+    width: '48%',
     backgroundColor: '#FFFFFF',
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    marginHorizontal: 4,
+    marginBottom: 12,
   },
   statValue: {
     fontSize: 20,
