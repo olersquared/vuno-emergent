@@ -403,6 +403,11 @@ async def health_check():
 # Include the router in the main app
 app.include_router(api_router)
 
+# Include sub-routers
+app.include_router(order_routes.router, prefix="/api")
+app.include_router(admin_routes.router, prefix="/api")
+app.include_router(courier_routes.router, prefix="/api")
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
