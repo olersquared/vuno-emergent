@@ -198,7 +198,7 @@ class VunoDeliveryTester:
         
         # Test login with phone number
         phone_login_data = {
-            "identifier": "+2348123456789",
+            "identifier": customer_phone,
             "password": "SecurePass123!"
         }
         
